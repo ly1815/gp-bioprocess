@@ -24,7 +24,8 @@ def train_final_gp_model(df_gp, u_inputs, x_states):
         for i in range(100):
             opt_state, _ = gp.step(i, opt_state, jnp.array(X_scaled), y_train)
         opt_params_dict[name] = gp.get_params(opt_state)
-
+    print(opt_params_dict)
+    
     return opt_params_dict, X_mean, X_std, Y_mean, Y_std, X_scaled, Y_scaled
 
 
@@ -66,13 +67,14 @@ def generate_predictions(df_gp, process_ids, u_inputs, x_states, gp_params,
 
 # Train and output the results
 def alldata_train_results(df_gp, process_ids, u_inputs, x_states):
+    print("Training GP model using all data...\n")
     gp_params, X_mean, X_std, Y_mean, Y_std, X_scaled, Y_scaled = train_final_gp_model(df_gp, u_inputs, x_states)
     results = generate_predictions(df_gp, process_ids, u_inputs, x_states, gp_params, X_scaled, Y_scaled, X_mean, X_std, Y_mean, Y_std)
     return results
 
 
 # Plot the trained model
-def plot_gp_predictions(path, results, x_states=['S', 'X']):
+def plot_gp_predictions(path, results, SX_dic, x_states=['S', 'X']):
     sns.set_style("whitegrid")
 
     fig, axes = plt.subplots(3, 2, figsize=(14, 10))
@@ -80,6 +82,19 @@ def plot_gp_predictions(path, results, x_states=['S', 'X']):
 
     for i, (pid, pred) in enumerate(results.items()):
         ax = axes[i]
+
+        # Plot measurements of S and X
+        df = SX_dic[pid].sort_values('time')
+
+        df_original = df[df['source_S'] == 'original']
+        df_imputed = df[df['source_S'] == 'imputed']
+
+        ax.scatter(df_original['time'], df_original['S'], color='b', label='S Measurement', zorder=2)
+        ax.scatter(df_imputed['time'], df_imputed['S'], color='r', marker='x', s=60, label='S Measurement (Imputed)', zorder=3)
+
+        ax.scatter(df['time'], df['X'], color='g', label='X Measurement', zorder=2)
+        
+        # Plot GP predictions with uncentainty
         for name in x_states:
             t = pred[name]['time']
             y = pred[name]['true']
@@ -91,11 +106,9 @@ def plot_gp_predictions(path, results, x_states=['S', 'X']):
 
             col = 'b' if name == 'S' else 'g'
             if i == 0:
-                ax.scatter(t, y, color=col, label=f'{name} Measurement')
                 ax.plot(t, mu, f'{col}-', label=f'{name} GP mean')
                 ax.fill_between(t, lower, upper, color=col, alpha=0.2, label=f'{name} ±2σ')
             else:
-                ax.scatter(t, y, color=col)
                 ax.plot(t, mu, f'{col}-')
                 ax.fill_between(t, lower, upper, color=col, alpha=0.2)
 

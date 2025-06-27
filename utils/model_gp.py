@@ -153,6 +153,7 @@ def run_fold_for_pid(test_pid, df_gp, SX_dic, u_inputs, x_states):
 
 # Store all-fold cross-validation results  
 def cv_results(df_gp, SX_dic, u_inputs, x_states):
+    print("Leave one out cross-validation using trained GP model...\n")
     process_ids = list(SX_dic.keys())
 
     rmse_per_fold = []
@@ -242,6 +243,7 @@ def run_fold_for_pid_untuned(test_pid, df_gp, SX_dic, u_inputs, x_states):
 
 # Untuned GP prediction results
 def predict_untuned(df_gp, SX_dic, u_inputs, x_states):
+    print("Comparing tuned/untuned GP model...\n")
     rmse_per_fold_untuned = []
     process_ids = list(SX_dic.keys())
 

@@ -22,7 +22,7 @@ def plot_cv_rmse(path, df_cv):
 
 
 # Plot predictions for test processes
-def plot_cv_predictions(path, process_ids, all_test_preds, all_test_stds, all_test_trues, all_test_times):
+def plot_cv_predictions(path, process_ids, all_test_preds, all_test_stds, all_test_trues, all_test_times, SX_dic):
     sns.set_style("whitegrid")
     n_rows, n_cols = 3, 2
     fig, axes = plt.subplots(n_rows, n_cols, figsize=(14, 10), sharex=False)
@@ -30,6 +30,19 @@ def plot_cv_predictions(path, process_ids, all_test_preds, all_test_stds, all_te
 
     for i, pid in enumerate(process_ids):
         ax = axes[i]
+
+        # Plot measurements of S and X
+        df = SX_dic[pid].sort_values('time')
+
+        df_original = df[df['source_S'] == 'original']
+        df_imputed = df[df['source_S'] == 'imputed']
+
+        ax.scatter(df_original['time'], df_original['S'], color='b', label='S Measurement', zorder=2)
+        ax.scatter(df_imputed['time'], df_imputed['S'], color='r', marker='x', s=60, label='S Measurement (Imputed)', zorder=3)
+
+        ax.scatter(df['time'], df['X'], color='g', label='X Measurement', zorder=2)
+
+        # Plot GP predictions with uncentainty
         t_proc = all_test_times[pid]
         y_true = all_test_trues[pid]
         y_pred = all_test_preds[pid]
@@ -39,7 +52,6 @@ def plot_cv_predictions(path, process_ids, all_test_preds, all_test_stds, all_te
         lower_s = np.clip(y_pred[:, 0] - 2 * y_std[:, 0], a_min=0, a_max=None)
         upper_s = y_pred[:, 0] + 2 * y_std[:, 0]
 
-        ax.scatter(t_proc, y_true[:, 0], color='b', label='S Measurement')
         ax.plot(t_proc, y_pred[:, 0], 'b-', label='S GP mean')
         ax.fill_between(t_proc, lower_s, upper_s, color='b', alpha=0.2, label='S ±2σ')
 
@@ -47,7 +59,6 @@ def plot_cv_predictions(path, process_ids, all_test_preds, all_test_stds, all_te
         lower_x = np.clip(y_pred[:, 1] - 2 * y_std[:, 1], a_min=0, a_max=None)
         upper_x = y_pred[:, 1] + 2 * y_std[:, 1]
 
-        ax.scatter(t_proc, y_true[:, 1], color='g', label='X Measurement')
         ax.plot(t_proc, y_pred[:, 1], 'g-', label='X GP mean')
         ax.fill_between(t_proc, lower_x, upper_x, color='g', alpha=0.2, label='X ±2σ')
 

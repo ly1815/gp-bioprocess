@@ -76,7 +76,7 @@ df_cv, val_loss_history, all_test_preds, all_test_stds, all_test_trues, all_test
 plot_cv_rmse(plots_path, df_cv)
 
 # Plot predictions for test processes
-plot_cv_predictions(plots_path, process_ids, all_test_preds, all_test_stds, all_test_trues, all_test_times)
+plot_cv_predictions(plots_path, process_ids, all_test_preds, all_test_stds, all_test_trues, all_test_times, SX_dic)
 
 # Plot validation loss history
 plot_val_loss_history(plots_path, val_loss_history, process_ids)
@@ -92,4 +92,4 @@ plot_cv_rmse_comparison(plots_path, df_cv_combined)
 
 # ------------- Final Model Training on All Data -------------
 results = alldata_train_results(df_gp, process_ids, u_inputs, x_states)
-plot_gp_predictions(plots_path, results)
+plot_gp_predictions(plots_path, results, SX_dic)

@@ -14,6 +14,8 @@ def load_data(file_path):
 
 # Load and process raw data using the above functions
 def load_and_process_data(data_path, impute_S_dict):
+    print("\nLoading and processing data...\n")
+
     # Load Excel data
     df = load_data(data_path)
     df_conc = df['Sheet1']
